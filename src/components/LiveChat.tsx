@@ -27,7 +27,8 @@ interface Message {
   level: number;
 }
 
-const WS_URL = `ws://${window.location.hostname}:8080`;
+// Prefer configurable websocket URL; fall back to localhost only in dev
+const WS_URL = (import.meta as any).env?.VITE_WS_URL || (window.location.hostname === 'localhost' ? `ws://${window.location.hostname}:8080` : '');
 
 const LiveChat: FC<LiveChatProps> = ({ wallet, isConnected }) => {
   const navigate = useNavigate();
@@ -74,8 +75,32 @@ const LiveChat: FC<LiveChatProps> = ({ wallet, isConnected }) => {
   }, [messages]);
 
   useEffect(() => {
+    // Skip if websocket URL is not configured
+    if (!WS_URL) {
+      console.warn('[LiveChat] WS_URL not set; chat socket disabled');
+      return;
+    }
+
     // Connect to websocket even if not logged in to allow read-only chat
-    ws.current = new WebSocket(WS_URL);
+    try {
+      ws.current = new WebSocket(WS_URL);
+    } catch (err) {
+      console.warn('[LiveChat] failed to construct WebSocket:', err);
+      return;
+    }
+
+    ws.current.onopen = () => {
+      console.log('[LiveChat] connected to', WS_URL);
+    };
+
+    ws.current.onerror = (err) => {
+      console.warn('[LiveChat] websocket error', err);
+    };
+
+    ws.current.onclose = () => {
+      console.warn('[LiveChat] websocket closed');
+    };
+
     ws.current.onmessage = (event) => {
       try {
         const msgData = JSON.parse(event.data);

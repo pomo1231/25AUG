@@ -16,6 +16,11 @@
           "isSigner": false
         },
         {
+          "name": "treasury",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
           "name": "systemProgram",
           "isMut": false,
           "isSigner": false
@@ -29,11 +34,31 @@
         {
           "name": "wagerLamports",
           "type": "u64"
+        },
+        {
+          "name": "bombs",
+          "type": "u8"
         }
       ]
     },
     {
-      "name": "revealAndResolveSolo",
+      "name": "revealSafe",
+      "accounts": [
+        {
+          "name": "payer",
+          "isMut": true,
+          "isSigner": true
+        },
+        {
+          "name": "game",
+          "isMut": true,
+          "isSigner": false
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "cashOut",
       "accounts": [
         {
           "name": "payer",
@@ -46,17 +71,43 @@
           "isSigner": false
         },
         {
+          "name": "treasury",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
           "name": "systemProgram",
           "isMut": false,
           "isSigner": false
         }
       ],
-      "args": [
+      "args": []
+    },
+    {
+      "name": "resolveLoss",
+      "accounts": [
         {
-          "name": "win",
-          "type": "bool"
+          "name": "payer",
+          "isMut": true,
+          "isSigner": true
+        },
+        {
+          "name": "game",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "treasury",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "systemProgram",
+          "isMut": false,
+          "isSigner": false
         }
-      ]
+      ],
+      "args": []
     }
   ],
   "accounts": [
@@ -80,6 +131,14 @@
           {
             "name": "wagerLamports",
             "type": "u64"
+          },
+          {
+            "name": "bombs",
+            "type": "u8"
+          },
+          {
+            "name": "safeRevealed",
+            "type": "u8"
           },
           {
             "name": "resolved",
@@ -109,6 +168,31 @@
       "code": 6003,
       "name": "MathOverflow",
       "msg": "Math overflow."
+    },
+    {
+      "code": 6004,
+      "name": "InvalidBombCount",
+      "msg": "Invalid bomb count (must be 1-24)."
+    },
+    {
+      "code": 6005,
+      "name": "TooManySafeRevealed",
+      "msg": "Too many safe tiles revealed."
+    },
+    {
+      "code": 6006,
+      "name": "NoSafeRevealed",
+      "msg": "No safe tiles revealed yet."
+    },
+    {
+      "code": 6007,
+      "name": "MultiplierTooHigh",
+      "msg": "Multiplier too high for revealed tiles."
+    },
+    {
+      "code": 6008,
+      "name": "InsufficientTreasury",
+      "msg": "Treasury has insufficient funds for payout."
     }
   ],
   "metadata": {
